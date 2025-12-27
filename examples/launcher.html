@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SNP Game Launch Pad (POC)</title>
+    <!-- Use the Foundation we just built -->
+    <link rel="stylesheet" href="../snp.css">
+    <style>
+        /* Launcher Specific Styles */
+        body {
+            background-color: #1a1a1a;
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            overflow: hidden; /* Prevent scrolling in Game Mode */
+        }
+
+        /* The Header (System Status) */
+        header {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px 40px;
+            background: #111;
+            border-bottom: 1px solid #333;
+        }
+        .status-badge {
+            background: #333;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+        .status-badge.active { color: #00E5FF; border: 1px solid #00E5FF; }
+
+        /* The Game Grid */
+        .library-container {
+            padding: 40px;
+            height: calc(100vh - 80px);
+            overflow-y: auto;
+        }
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 30px;
+        }
+        .game-tile {
+            background: #2a2a2a;
+            aspect-ratio: 1 / 1;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s;
+            cursor: pointer;
+            border: none;
+            color: white;
+            text-align: center;
+        }
+        /* Visual cue for selection (in addition to the Foundation Halo) */
+        .game-tile:hover { transform: translateY(-5px); background: #333; }
+        
+        /* The "Game" Overlay (Context B) */
+        #game-viewport {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: black;
+            z-index: 5000;
+            display: none; /* Hidden by default */
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+        canvas { border: 2px solid #555; background: #222; }
+    </style>
+</head>
+<body class="snp-active"> <!-- Force Active for Demo -->
+
+    <header>
+        <div><strong>Universal Launch Pad</strong> <span style="font-size:0.8em; opacity:0.6">v0.1 POC</span></div>
+        <div id="mode-indicator" class="status-badge">MODE: MENU NAVIGATION</div>
+    </header>
+
+    <div class="library-container" id="main-menu">
+        <h2>Your Library</h2>
+        <div class="game-grid">
+            <!-- Simulated Game Tiles -->
+            <button class="game-tile" onclick="launchGame('Retro Racer')">
+                <div style="font-size:3rem;">🏎️</div>
+                <h3>Retro Racer</h3>
+            </button>
+            <button class="game-tile" onclick="launchGame('Space Blaster')">
+                <div style="font-size:3rem;">🚀</div>
+                <h3>Space Blaster</h3>
+            </button>
+            <button class="game-tile" onclick="launchGame('Puzzle Quest')">
+                <div style="font-size:3rem;">🧩</div>
+                <h3>Puzzle Quest</h3>
+            </button>
+            <button class="game-tile" onclick="launchGame('Settings')">
+                <div style="font-size:3rem;">⚙️</div>
+                <h3>System Config</h3>
+            </button>
+        </div>
+    </div>
+
+    <!-- The Simulated Game Environment -->
+    <div id="game-viewport">
+        <h2 id="game-title" style="margin-bottom: 10px;">Game Loaded</h2>
+        <p style="color: #888;">Use Arrow Keys to Move. <br><strong>Hold ESC (or Long Puff) to Exit.</strong></p>
+        <canvas id="game-canvas" width="400" height="300"></canvas>
+    </div>
+
+    <!-- Foundation Library -->
+    <script src="../snp.js"></script>
+    
+    <!-- Launcher Logic (The Bridge) -->
+    <script>
+        const viewport = document.getElementById('game-viewport');
+        const modeBadge = document.getElementById('mode-indicator');
+        let gameActive = false;
+
+        // 1. Launch Logic (Enter "Game Context")
+        window.launchGame = function(title) {
+            gameActive = true;
+            document.getElementById('game-title').innerText = title;
+            
+            // Switch UI
+            viewport.style.display = 'flex';
+            modeBadge.innerText = "MODE: GAMEPLAY (TRAPPED)";
+            modeBadge.classList.add('active');
+
+            // TRAP FOCUS: Move focus to the canvas and keep it there
+            const canvas = document.getElementById('game-canvas');
+            canvas.setAttribute('tabindex', '0'); // Make focusable
+            canvas.focus();
+            
+            startMiniGame(canvas);
+        };
+
+        // 2. Exit Logic (Return to "Menu Context")
+        function exitGame() {
+            gameActive = false;
+            viewport.style.display = 'none';
+            modeBadge.innerText = "MODE: MENU NAVIGATION";
+            modeBadge.classList.remove('active');
+            
+            // Restore Focus to the grid
+            document.querySelector('.game-tile').focus();
+        }
+
+        // 3. The Bridge (Input Interception)
+        document.addEventListener('keydown', (e) => {
+            if (!gameActive) return; // Let Foundation handle Menu Mode
+
+            // In Game Mode, we override default browser behavior
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
+                e.preventDefault(); 
+                // In a real app, send these signals to the Game Engine
+            }
+
+            // Exit Strategy: Escape Key (Simulates a "Long Puff" or Switch Combo)
+            if (e.key === 'Escape') {
+                exitGame();
+            }
+            
+            // FOCUS TRAP: If they try to Tab away, force focus back to canvas
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                document.getElementById('game-canvas').focus();
+            }
+        });
+
+        // Simple Canvas Game to prove input works
+        function startMiniGame(canvas) {
+            const ctx = canvas.getContext('2d');
+            let x = 180, y = 130;
+            
+            function loop() {
+                if (!gameActive) return;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#00E5FF';
+                ctx.fillRect(x, y, 40, 40);
+                requestAnimationFrame(loop);
+            }
+            loop();
+
+            // Direct mapping for the mini-game
+            canvas.onkeydown = (e) => {
+                if(e.key === 'ArrowUp') y -= 10;
+                if(e.key === 'ArrowDown') y += 10;
+                if(e.key === 'ArrowLeft') x -= 10;
+                if(e.key === 'ArrowRight') x += 10;
+            };
+        }
+    </script>
+</body>
+</html>
