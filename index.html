@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SNP Foundation Demo</title>
+    <link rel="stylesheet" href="snp.css">
+    <style>
+        body { font-family: sans-serif; background: #222; color: #fff; padding: 2rem; }
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .card { 
+            background: #333; 
+            padding: 40px; 
+            border-radius: 8px; 
+            text-align: center;
+            cursor: pointer;
+        }
+        button { padding: 10px 20px; font-size: 1.2rem; cursor: pointer; }
+        h1 { color: #888; }
+        .status { margin-bottom: 20px; padding: 10px; background: #444; border-left: 5px solid #666; }
+    </style>
+</head>
+<body>
+    <h1>SNP Foundation // Demo</h1>
+    
+    <div class="status">
+        To test: Add <code>?snp=true</code> to the URL.<br>
+        Or just TAB through the items below.
+    </div>
+
+    <div class="grid">
+        <button class="card">Game A</button>
+        <button class="card">Game B</button>
+        <button class="card">Game C</button>
+        <a href="#" class="card" style="display:block; text-decoration:none; color:white;">Link D</a>
+        <input type="text" class="card" placeholder="Input E">
+        <button class="card">Settings</button>
+    </div>
+<!-- The Default Test -->
+<p>1. <strong>The Default Test:</strong></p>
+<ul>
+  <li>Press&nbsp;Tab. You should see the browser's&nbsp;default&nbsp;focus ring (usually a thin blue or black line).</li>
+</ul>
+
+<!-- The SNP Test -->
+<p>2. <strong>The SNP Test:</strong></p>
+<ul>
+  <li>Add&nbsp;<code>?snp=true</code>&nbsp;to the end of the URL in your browser address bar.</li>
+  <li>Press&nbsp;Enter.</li>
+  <li>Now Press&nbsp;Tab. You should see the&nbsp;<strong>Cyan Halo</strong>&nbsp;with the black outer ring.</li>
+</ul>
+    <!-- The Logic -->
+    <script src="snp.js"></script>
+</body>
+</html>

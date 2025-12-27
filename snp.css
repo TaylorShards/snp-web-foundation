@@ -1,0 +1,34 @@
+/* 
+   SNP Web Foundation - Core Styles
+   v1.0.0 - Vanilla CSS
+*/
+
+:root {
+  --snp-active-color: #00E5FF; /* Cyan (High Vis) */
+  --snp-active-width: 4px;
+  --snp-backdrop: rgba(0, 0, 0, 0.85);
+  --snp-scroll-pad: 20vh; /* Centers content vertically */
+}
+
+/* 1. Visual Focus Halo (The "Target") */
+/* Applies only when "snp-mode" class is on body */
+body.snp-active :focus-visible {
+  outline: var(--snp-active-width) solid var(--snp-active-color) !important;
+  box-shadow: 0 0 0 6px var(--snp-backdrop) !important;
+  outline-offset: 4px;
+  border-radius: 4px;
+  z-index: 2147483647; /* Max Z-index */
+  transition: outline 0.1s ease-out; /* Slight smoothing */
+}
+
+/* 2. Fatigue Reduction (Scroll Margins) */
+/* Ensures focused items are never hidden behind headers/footers */
+body.snp-active * {
+  scroll-margin-top: var(--snp-scroll-pad);
+  scroll-margin-bottom: var(--snp-scroll-pad);
+}
+
+/* 3. Smooth Scrolling (For Eye Tracking / Motion Sickness) */
+html {
+  scroll-behavior: smooth;
+}
